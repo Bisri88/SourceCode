@@ -1,0 +1,62 @@
+// C++ code
+// Using NeoPixel 16 Bit
+
+#include <Adafruit_NeoPixel.h>
+#define PIN 3
+#define NUMPIXELS 16
+Adafruit_NeoPixel pixels(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800);
+
+String dataString;
+bool controlLed;
+long rr, gg,bb;
+
+void setup()
+{
+  Serial.begin(9600);
+  pixels.begin();
+}
+
+void sistemControlSerial()
+{
+  while(Serial.available()>0)
+  {
+    dataString = Serial.readString();
+    if(String(dataString)=="start")
+    {
+      rr = random(1, 255);
+      gg = random(1, 255);
+      bb = random(1, 255);
+      controlLed = true;
+    }
+    else if(String(dataString)=="stop")
+    {
+      controlLed = false; 
+    }
+  }
+}
+
+void sistemNeoPixel()
+{
+  if(controlLed == true)
+  {
+    for(int i=0; i<NUMPIXELS; i+=1)
+    {
+      pixels.setPixelColor(i, pixels.Color(rr, gg, bb));
+      pixels.show();
+    }   
+  }
+  else if(controlLed == false)
+  {
+    pixels.clear();
+    pixels.show();
+  }
+}
+
+void loop()
+{
+  sistemControlSerial();
+  sistemNeoPixel();
+  delay(200);
+}
+
+//Open Serial Monitor -> typing word "start or stop" -> send or enter.
